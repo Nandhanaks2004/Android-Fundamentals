@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Fundamentals - Cybersecurity Learning Platform</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0F19;--card:#141B2D;--card-hover:#1A2340;--border:#27304A;--blue:#3B82F6;--cyan:#22D3EE;--purple:#8B5CF6;--green:#10B981;--warning:#F59E0B;--danger:#EF4444;--white:#F1F5F9;--gray:#94A3B8;--glass:rgba(20,27,45,0.75);--glass-border:rgba(59,130,246,0.15);--radius:12px;--radius-lg:16px;--shadow:0 8px 32px rgba(0,0,0,0.4);--transition:all .3s cubic-bezier(.4,0,.2,1);--font:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:'Cascadia Code','Fira Code','Consolas',monospace}
+html{scroll-behavior:smooth;font-size:16px;scrollbar-width:thin;scrollbar-color:var(--blue) var(--bg)}
+body{font-family:var(--font);background:var(--bg);color:var(--white);line-height:1.7;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--blue);border-radius:4px}
+a{color:var(--cyan);text-decoration:none;transition:var(--transition)}a:hover{color:var(--blue)}
+h1,h2,h3,h4,h5,h6{font-weight:700;line-height:1.3;margin-bottom:.5em}
+h1{font-size:clamp(2rem,5vw,3.2rem)}h2{font-size:clamp(1.5rem,3.5vw,2.2rem)}h3{font-size:clamp(1.2rem,2.5vw,1.6rem)}h4{font-size:1.15rem}
+p{margin-bottom:1em;color:var(--gray)}
+code{font-family:var(--mono);background:rgba(59,130,246,0.15);padding:2px 6px;border-radius:4px;font-size:.9em;color:var(--cyan)}
+pre{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;overflow-x:auto;font-family:var(--mono);font-size:.85rem;color:var(--cyan)}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--purple));z-index:10000;transition:width .15s;width:0}
+.nav{position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(11,15,25,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);padding:.75rem 2rem;display:flex;align-items:center;justify-content:space-between;transition:var(--transition)}
+.nav-brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.1rem;color:var(--white)}
+.nav-brand .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-links a{color:var(--gray);font-size:.85rem;font-weight:500;transition:var(--transition);padding:.4rem .8rem;border-radius:6px}
+.nav-links a:hover,.nav-links a.active{color:var(--white);background:rgba(59,130,246,0.12)}
+.nav-search{position:relative}
+.nav-search input{background:var(--card);border:1px solid var(--border);color:var(--white);padding:.5rem 1rem .5rem 2.2rem;border-radius:8px;font-size:.85rem;width:220px;transition:var(--transition);outline:none}
+.nav-search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.15);width:280px}
+.nav-search .si{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--gray);font-size:.85rem}
+.sr{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);max-height:300px;overflow-y:auto;display:none;z-index:100;margin-top:.5rem}
+.sr.active{display:block}
+.sri{padding:.75rem 1rem;cursor:pointer;border-bottom:1px solid var(--border);transition:var(--transition);font-size:.85rem}
+.sri:hover{background:rgba(59,130,246,0.1)}.sri:last-child{border-bottom:none}
+.sri .srt{color:var(--white);font-weight:600}.sri .srs{color:var(--gray);font-size:.75rem}
+.mobile-toggle{display:none;background:none;border:none;color:var(--white);font-size:1.5rem;cursor:pointer}
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(59,130,246,0.12) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(139,92,246,0.08) 0%,transparent 50%);pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:800px}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);padding:.4rem 1rem;border-radius:999px;font-size:.8rem;color:var(--blue);margin-bottom:1.5rem;font-weight:600}
+.hero-badge .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+.hero h1{margin-bottom:.75rem;background:linear-gradient(135deg,var(--white),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .subtitle{font-size:1.15rem;color:var(--gray);max-width:600px;margin:0 auto 2rem}
+.hero-meta{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+.hero-meta-item{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--gray)}.hero-meta-item .label{color:var(--white);font-weight:600}
+.hero-objectives{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:1.5rem 2rem;text-align:left;max-width:650px;margin:0 auto 2rem}
+.hero-objectives h3{font-size:1rem;color:var(--cyan);margin-bottom:1rem}
+.hero-objectives ul{list-style:none;display:grid;gap:.5rem}
+.hero-objectives li{padding-left:1.5rem;position:relative;color:var(--gray);font-size:.9rem}
+.hero-objectives li::before{content:'\25B8';position:absolute;left:0;color:var(--green);font-weight:700}
+.hero-progress{max-width:400px;margin:0 auto}
+.hero-progress .lr{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gray);margin-bottom:.5rem}
+.hero-progress .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.hero-progress .bf{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:3px;width:0%;transition:width .5s}
+.hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:8px;font-weight:600;font-size:.9rem;border:none;cursor:pointer;transition:var(--transition);font-family:var(--font)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:var(--white);box-shadow:0 4px 20px rgba(59,130,246,0.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(59,130,246,0.4)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--gray)}
+.btn-outline:hover{border-color:var(--blue);color:var(--white);background:rgba(59,130,246,0.08)}
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:3rem}
+.section-header .mt{display:inline-flex;align-items:center;gap:.4rem;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);padding:.3rem .8rem;border-radius:999px;font-size:.75rem;color:var(--purple);font-weight:600;margin-bottom:1rem}
+.section-header .desc{color:var(--gray);max-width:600px;margin:0 auto;font-size:.95rem}
+.toc{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:3rem}
+.toc-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:1rem}
+.toc-header h3{font-size:1.1rem;display:flex;align-items:center;gap:.5rem}
+.toc-header .tog{transition:transform .3s;color:var(--gray)}.toc-header .tog.open{transform:rotate(180deg)}
+.toc-body{display:grid;gap:.4rem}.toc-body.collapsed{display:none}
+.tci{display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:8px;cursor:pointer;transition:var(--transition);font-size:.9rem;color:var(--gray)}
+.tci:hover{background:rgba(59,130,246,0.08);color:var(--white)}
+.tci .num{min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border);border-radius:6px;font-size:.75rem;font-weight:700;color:var(--blue)}
+.tci.sub{padding-left:2rem;font-size:.85rem}.tci.sub .num{min-width:22px;height:22px;font-size:.7rem}
+.acc{margin-bottom:1.5rem}
+.acc-tr{width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:var(--transition);font-family:var(--font);font-size:1rem;color:var(--white);font-weight:600;text-align:left}
+.acc-tr:hover{border-color:var(--blue);background:var(--card-hover)}
+.acc-tr.active{border-color:var(--blue);background:var(--card-hover);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.acc-tr .tl{display:flex;align-items:center;gap:.75rem}
+.acc-tr .ch{transition:transform .3s;color:var(--gray);font-size:.8rem}.acc-tr.active .ch{transform:rotate(180deg)}
+.acc-bo{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:0 1.25rem;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.acc-bo.open{max-height:10000px;padding:1.25rem}
+.ic{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:var(--transition)}
+.ic:hover{border-color:rgba(59,130,246,0.3);transform:translateY(-2px)}
+.ic h4{margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}.ic p{color:var(--gray);font-size:.9rem;margin-bottom:0}
+.box{border-radius:var(--radius);padding:1.25rem 1.5rem;margin:1rem 0;border-left:4px solid;position:relative}
+.box-def{background:rgba(59,130,246,0.08);border-color:var(--blue)}.box-def .bt{color:var(--blue)}
+.box-important{background:rgba(139,92,246,0.08);border-color:var(--purple)}.box-important .bt{color:var(--purple)}
+.box-warning{background:rgba(245,158,11,0.08);border-color:var(--warning)}.box-warning .bt{color:var(--warning)}
+.box-danger{background:rgba(239,68,68,0.08);border-color:var(--danger)}.box-danger .bt{color:var(--danger)}
+.box-success{background:rgba(16,185,129,0.08);border-color:var(--green)}.box-success .bt{color:var(--green)}
+.box-info{background:rgba(34,211,238,0.08);border-color:var(--cyan)}.box-info .bt{color:var(--cyan)}
+.bt{font-weight:700;font-size:.9rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.box p,.box li{color:var(--gray);font-size:.9rem;margin-bottom:.4rem}
+.box ul{list-style:none;padding:0}.box ul li{padding-left:1.2rem;position:relative}.box ul li::before{content:'\2192';position:absolute;left:0;color:var(--cyan)}
+.box code{background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px}
+.ana{background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(59,130,246,0.05));border:1px solid rgba(139,92,246,0.2);border-radius:var(--radius);padding:1.5rem;margin:1rem 0}
+.ana h4{color:var(--purple);margin-bottom:.75rem;font-size:1rem}
+.at{width:100%;border-collapse:collapse;font-size:.85rem}
+.at th{text-align:left;padding:.5rem .75rem;color:var(--cyan);border-bottom:1px solid var(--border);font-weight:600}
+.at td{padding:.5rem .75rem;color:var(--gray);border-bottom:1px solid rgba(39,48,74,0.5)}.at tr:last-child td{border-bottom:none}
+.pcard{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(34,211,238,0.05));border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius);padding:1.25rem;margin:1rem 0}
+.pcard h4{color:var(--green);margin-bottom:.5rem}
+.ct{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+.ct th{background:rgba(59,130,246,0.1);color:var(--blue);padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--blue);font-weight:700}
+.ct td{padding:.65rem 1rem;border-bottom:1px solid var(--border);color:var(--gray)}
+.ct tr:hover td{background:rgba(59,130,246,0.04)}.ct td:first-child{color:var(--white);font-weight:500}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin:1rem 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;text-align:center;transition:var(--transition)}
+.sc:hover{border-color:var(--blue);transform:translateY(-3px)}
+.sc .si{font-size:2rem;margin-bottom:.5rem}.sc .sv{font-size:1.5rem;font-weight:700;color:var(--white)}.sc .sl{font-size:.8rem;color:var(--gray);margin-top:.25rem}
+.tl{position:relative;padding-left:2.5rem;margin:1.5rem 0}
+.tl::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--blue),var(--purple),var(--cyan))}
+.tli{position:relative;margin-bottom:1.5rem;padding-left:1rem;opacity:0;transform:translateX(-20px);transition:all .5s ease}
+.tli.visible{opacity:1;transform:translateX(0)}
+.tli::before{content:'';position:absolute;left:-2.1rem;top:.5rem;width:12px;height:12px;background:var(--blue);border-radius:50%;border:2px solid var(--bg);z-index:1}
+.tli:nth-child(even)::before{background:var(--purple)}.tli:nth-child(3n)::before{background:var(--cyan)}
+.tly{font-weight:700;color:var(--cyan);font-size:.85rem;margin-bottom:.25rem}
+.tlt{color:var(--white);font-weight:600;margin-bottom:.25rem}
+.tld{color:var(--gray);font-size:.85rem}
+.fc{display:flex;flex-direction:column;align-items:center;gap:0;margin:1.5rem 0}
+.fn{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem 1.5rem;text-align:center;font-weight:600;font-size:.9rem;transition:var(--transition);min-width:200px}
+.fn:hover{border-color:var(--blue);box-shadow:0 0 20px rgba(59,130,246,0.15)}
+.fn.active{border-color:var(--green);box-shadow:0 0 20px rgba(16,185,129,0.2)}
+.fn.blocked{border-color:var(--danger);box-shadow:0 0 20px rgba(239,68,68,0.2)}
+.fn.primary{background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(139,92,246,0.1));border-color:var(--blue)}
+.fn.success{border-color:var(--green);color:var(--green)}.fn.fail{border-color:var(--danger);color:var(--danger)}
+.fa{width:2px;height:30px;background:var(--border);position:relative;flex-shrink:0}
+.fa::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--border)}
+.fb{display:flex;gap:2rem;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.fbi{display:flex;flex-direction:column;align-items:center;gap:0}
+.smc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin:1.5rem 0}
+.smt{font-size:1rem;font-weight:700;color:var(--cyan);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.sms{display:flex;flex-direction:column;align-items:center;gap:0}
+.smst{padding:.6rem 1.25rem;border-radius:8px;text-align:center;font-size:.85rem;font-weight:600;transition:all .5s;opacity:.6;transform:scale(.95);background:var(--card);border:1px solid var(--border);color:var(--gray)}
+.smst.hl{opacity:1;transform:scale(1);background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--white)}
+.smst.hg{opacity:1;transform:scale(1);background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.smst.hr{opacity:1;transform:scale(1);background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--danger)}
+.sma{width:2px;height:20px;background:var(--border);opacity:.5;transition:opacity .5s;flex-shrink:0}.sma.hl{opacity:1;background:var(--cyan)}
+.smc-ctrls{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+.smb{padding:.5rem 1.25rem;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--white);cursor:pointer;font-family:var(--font);font-size:.85rem;transition:var(--transition)}
+.smb:hover{border-color:var(--blue);background:rgba(59,130,246,0.1)}
+.smb.primary{background:linear-gradient(135deg,var(--blue),var(--purple));border:none}
+.smr{margin-top:1rem;padding:.75rem;border-radius:8px;text-align:center;font-size:.85rem;font-weight:600;display:none}
+.smr.show{display:block}.smr.success{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.smr.danger{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger)}
+.quiz{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin:1.5rem 0}
+.quiz-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.quiz-h h4{display:flex;align-items:center;gap:.5rem;color:var(--cyan)}
+.quiz-s{font-size:.85rem;color:var(--gray)}
+.qq{margin-bottom:1.25rem}.qq .qt{color:var(--white);font-weight:600;margin-bottom:.75rem;font-size:.95rem}
+.qo{display:grid;gap:.5rem}
+.qop{padding:.65rem 1rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:var(--transition);font-size:.85rem;color:var(--gray);display:flex;align-items:center;gap:.5rem}
+.qop:hover{border-color:var(--blue);color:var(--white);background:rgba(59,130,246,0.06)}
+.qop.selected{border-color:var(--blue);color:var(--white);background:rgba(59,130,246,0.1)}
+.qop.correct{border-color:var(--green);color:var(--green);background:rgba(16,185,129,0.1)}
+.qop.incorrect{border-color:var(--danger);color:var(--danger);background:rgba(239,68,68,0.1)}
+.qop .ol{min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--border);font-size:.75rem;font-weight:700}
+.qf{margin-top:.75rem;padding:.75rem;border-radius:8px;font-size:.85rem;display:none}
+.qf.show{display:block}.qf.correct{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.qf.incorrect{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger)}
+.fcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1.5rem 0}
+.fcard{perspective:1000px;height:180px;cursor:pointer}
+.fcard-in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.fcard.fl .fcard-in{transform:rotateY(180deg)}
+.fcard-f,.fcard-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.fcard-f{background:linear-gradient(135deg,var(--card),rgba(59,130,246,0.1));border:1px solid var(--border)}
+.fcard-f h4{color:var(--cyan);margin-bottom:.5rem;font-size:.95rem}.fcard-f p{color:var(--gray);font-size:.85rem;margin:0}
+.fcard-b{background:linear-gradient(135deg,rgba(16,185,129,0.1),var(--card));border:1px solid rgba(16,185,129,0.3);transform:rotateY(180deg)}
+.fcard-b p{color:var(--green);font-size:.85rem;font-weight:500;margin:0}
+.tk{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(34,211,238,0.05));border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-lg);padding:1.5rem;margin:2rem 0}
+.tk h4{color:var(--green);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.tk ol{padding-left:1.25rem;counter-reset:tk}
+.tk li{padding:.4rem 0;color:var(--gray);font-size:.9rem;list-style:none;counter-increment:tk;position:relative;padding-left:2rem}
+.tk li::before{content:counter(tk);position:absolute;left:0;top:.4rem;width:22px;height:22px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--green)}
+.ms{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin:3rem 0}
+.ms h3{color:var(--cyan);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.ad{display:flex;flex-direction:column;align-items:center;gap:0;margin:1.5rem 0;padding:1rem}
+.al{width:100%;max-width:500px;padding:1rem;border-radius:var(--radius);text-align:center;font-weight:600;transition:var(--transition);cursor:default}
+.al:hover{transform:scale(1.03)}
+.al.l1{background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(139,92,246,0.1));border:1px solid rgba(139,92,246,0.3);color:var(--purple)}
+.al.l2{background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(59,130,246,0.1));border:1px solid rgba(59,130,246,0.3);color:var(--blue)}
+.al.l3{background:linear-gradient(135deg,rgba(34,211,238,0.2),rgba(34,211,238,0.1));border:1px solid rgba(34,211,238,0.3);color:var(--cyan)}
+.al.l4{background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(16,185,129,0.1));border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.al.l5{background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.1));border:1px solid rgba(245,158,11,0.3);color:var(--warning)}
+.aa{width:2px;height:16px;background:var(--border)}
+.sl{display:flex;flex-direction:column;align-items:center;gap:0;margin:1.5rem 0}
+.ssl{width:100%;max-width:500px;padding:.75rem 1rem;text-align:center;border-radius:8px;font-weight:600;font-size:.85rem;transition:var(--transition)}
+.ssl:hover{transform:scale(1.03)}
+.ssl:nth-child(1){background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);color:var(--purple)}
+.ssl:nth-child(3){background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--warning)}
+.ssl:nth-child(5){background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--blue)}
+.ssl:nth-child(7){background:rgba(34,211,238,0.15);border:1px solid rgba(34,211,238,0.3);color:var(--cyan)}
+.ssl:nth-child(9){background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+.ssl:nth-child(11){background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--danger)}
+.ssa{width:2px;height:12px;background:var(--border)}
+.cl{list-style:none;padding:0;margin:.5rem 0}.cl li{padding:.4rem 0;padding-left:1.5rem;position:relative;color:var(--gray);font-size:.9rem}
+.cl li::before{content:'\25B8';position:absolute;left:0;color:var(--cyan);font-weight:700}
+.qb{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:var(--radius);padding:1rem 1.25rem;margin:1rem 0;cursor:pointer}
+.qb .ql{color:var(--purple);font-weight:700;font-size:.85rem;margin-bottom:.3rem}
+.qb .qtx{color:var(--white);font-size:.9rem;margin-bottom:.5rem}
+.qb .qa{color:var(--green);font-size:.85rem;display:none;margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border)}
+.qb.rev .qa{display:block}
+.btt{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;border-radius:50%;color:var(--white);font-size:1.2rem;cursor:pointer;z-index:999;opacity:0;visibility:hidden;transition:var(--transition);box-shadow:0 4px 20px rgba(59,130,246,0.3);display:flex;align-items:center;justify-content:center}
+.btt.visible{opacity:1;visibility:visible}.btt:hover{transform:translateY(-3px)}
+.tag{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:999px;font-size:.7rem;font-weight:600}
+.tag-blue{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid rgba(59,130,246,0.25)}
+.tag-green{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.tag-purple{background:rgba(139,92,246,0.15);color:var(--purple);border:1px solid rgba(139,92,246,0.25)}
+.tag-cyan{background:rgba(34,211,238,0.15);color:var(--cyan);border:1px solid rgba(34,211,238,0.25)}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:2rem 0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.ai{opacity:0;transform:translateY(20px);transition:all .6s ease}.ai.vis{opacity:1;transform:translateY(0)}
+@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(11,15,25,0.98);backdrop-filter:blur(20px);flex-direction:column;padding:1rem;border-bottom:1px solid var(--border)}.nav-links.open{display:flex}.nav-search input{width:160px}.nav-search input:focus{width:200px}.mobile-toggle{display:block}.hero{min-height:auto;padding:5rem 1.5rem 3rem}.section{padding:3rem 1.25rem}.g2,.g3,.g4{grid-template-columns:1fr}.fb{flex-direction:column;align-items:center}}
+@media(max-width:480px){.hero h1{font-size:1.6rem}.nav{padding:.6rem 1rem}.nav-brand{font-size:.95rem}}
+</style>
+</head>
+<body>
+<noscript><style>.ai{opacity:1!important;transform:none!important}.tli{opacity:1!important;transform:none!important}</style></noscript>
+<div id="progress-bar"></div>
+<nav class="nav">
+  <div class="nav-brand"><div class="icon">🤖</div><span>Android Fundamentals</span></div>
+  <div class="nav-links" id="navLinks">
+    <a href="#hero">Home</a><a href="#module-1-1">Module 1.1</a><a href="#module-1-2">Module 1.2</a><a href="#module-1-3">Module 1.3</a><a href="#revision-dashboard">Revision</a><a href="android-internals.html">Module 2 →</a>
+  </div>
+  <div class="nav-search">
+    <span class="si">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search topics..." autocomplete="off">
+    <div class="sr" id="searchResults"></div>
+  </div>
+  <button class="mobile-toggle" id="mobileToggle">☰</button>
+</nav>
+<button class="btt" id="backToTop">↑</button>
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Course Module 1</div>
+    <h1>Android Fundamentals</h1>
+    <p class="subtitle">Master the foundations of Android — from architecture and history to security models and the complete ecosystem. Think like a security researcher from day one.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">⏱️ <span class="label">Duration:</span> 45-60 min</div>
+      <div class="hero-meta-item">📊 <span class="label">Difficulty:</span> Beginner</div>
+      <div class="hero-meta-item">🎯 <span class="label">Modules:</span> 3</div>
+      <div class="hero-meta-item">🔒 <span class="label">Prerequisites:</span> None</div>
+    </div>
+    <div class="hero-objectives">
+      <h3>📋 Learning Objectives</h3>
+      <ul>
+        <li>Explain what Android is and how it manages hardware resources</li>
+        <li>Understand Android's complete history and evolution</li>
+        <li>Distinguish between AOSP, GMS, and OEM Android</li>
+        <li>Explain Android's layered security model and Defense in Depth</li>
+        <li>Understand the Android ecosystem — Play Store, APKs, sideloading, signing</li>
+        <li>Grasp CIA principles applied to mobile security</li>
+        <li>Understand sandboxing, permissions, and SELinux</li>
+      </ul>
+    </div>
+    <div class="hero-progress">
+      <div class="lr"><span>Course Progress</span><span id="progressText">0%</span></div>
+      <div class="bar"><div class="bf" id="heroProgressFill"></div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#toc" class="btn btn-primary">Start Learning →</a>
+      <a href="#revision-dashboard" class="btn btn-outline">Jump to Revision</a>
+      <a href="android-internals.html" class="btn btn-outline">Module 2 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- TOC -->
+<div class="section" id="toc">
+  <div class="toc">
+    <div class="toc-header" onclick="toggleTOC()">
+      <h3>📑 Table of Contents</h3>
+      <span class="tog open" id="tocToggle">▼</span>
+    </div>
+    <div class="toc-body" id="tocBody">
+      <div class="tci" onclick="scrollToSection('module-1-1')"><span class="num">1.1</span> Introduction to Android</div>
+      <div class="tci sub" onclick="scrollToSection('what-is-android')"><span class="num">1.1.1</span> What is Android?</div>
+      <div class="tci sub" onclick="scrollToSection('android-history')"><span class="num">1.1.2</span> Android History</div>
+      <div class="tci sub" onclick="scrollToSection('security-model')"><span class="num">1.1.3</span> Android Security Model Overview</div>
+      <div class="tci" onclick="scrollToSection('module-1-2')"><span class="num">1.2</span> Android Ecosystem</div>
+      <div class="tci sub" onclick="scrollToSection('ecosystem-overview')"><span class="num">1.2.1</span> Ecosystem Overview</div>
+      <div class="tci sub" onclick="scrollToSection('play-store')"><span class="num">1.2.2</span> Google Play Store &amp; APK Distribution</div>
+      <div class="tci sub" onclick="scrollToSection('sideloading')"><span class="num">1.2.3</span> Sideloading &amp; App Signing</div>
+      <div class="tci sub" onclick="scrollToSection('play-protect')"><span class="num">1.2.4</span> Google Play Protect</div>
+      <div class="tci" onclick="scrollToSection('module-1-3')"><span class="num">1.3</span> Android Security Fundamentals</div>
+      <div class="tci sub" onclick="scrollToSection('cia-mobile')"><span class="num">1.3.1</span> CIA in Mobile Applications</div>
+      <div class="tci sub" onclick="scrollToSection('threat-landscape')"><span class="num">1.3.2</span> Mobile Threat Landscape</div>
+      <div class="tci sub" onclick="scrollToSection('security-architecture')"><span class="num">1.3.3</span> Android Security Architecture</div>
+      <div class="tci sub" onclick="scrollToSection('sandboxing')"><span class="num">1.3.4</span> Application Sandboxing</div>
+      <div class="tci sub" onclick="scrollToSection('permissions')"><span class="num">1.3.5</span> Android Permissions</div>
+      <div class="tci sub" onclick="scrollToSection('selinux')"><span class="num">1.3.6</span> SELinux Overview</div>
+      <div class="tci" onclick="scrollToSection('revision-dashboard')"><span class="num">★</span> Revision Dashboard</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 1.1 -->
+<div class="section" id="module-1-1">
+  <div class="section-header ai">
+    <div class="mt">📚 MODULE 1.1</div>
+    <h2>Introduction to Android</h2>
+    <p class="desc">Understand what Android is, its history, evolution, and the security model that protects billions of devices.</p>
+  </div>
+  <div id="what-is-android">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.1.1 What is Android?</h3>
+    <div class="box box-info ai"><div class="bt">💡 Start With a Question</div><p>Ask students: <strong>"How many of you are currently using an Android phone?"</strong> Then ask: <strong>"What actually makes your phone work?"</strong> Most students answer: Apps, Google, Samsung, Internet. <strong>The real answer is: Android Operating System.</strong></p></div>
+    <div class="box box-def ai"><div class="bt">📖 Definition</div><p>Android is a <strong>Linux-based operating system</strong> designed primarily for mobile devices. It manages: Memory &amp; CPU, Storage &amp; Network, Camera &amp; Microphone, Applications &amp; Security. Without Android, apps cannot communicate with hardware.</p></div>
+    <div class="ana ai"><h4>🏨 Real World Analogy — The Hotel</h4><table class="at"><tr><th>Real World</th><th>Android</th></tr><tr><td>Hotel Building</td><td>Smartphone</td></tr><tr><td>Hotel Management</td><td>Android OS</td></tr><tr><td>Rooms</td><td>Apps</td></tr><tr><td>Security Guards</td><td>Linux Kernel</td></tr><tr><td>Electricity &amp; Water</td><td>Hardware Resources</td></tr></table><p style="margin-top:.75rem;color:var(--gray);font-size:.85rem">Apps are guests. They do not directly control Camera, Storage, Microphone, or GPS. Instead they must ask Android.</p></div>
+    <div class="box box-important ai"><div class="bt">⚡ Android Request Flow</div><p>When WhatsApp wants camera access:</p><div class="fc"><div class="fn primary">WhatsApp (Application)</div><div class="fa"></div><div class="fn">Android Framework</div><div class="fa"></div><div class="fn">Linux Kernel</div><div class="fa"></div><div class="fn">Camera Hardware</div></div><p>The application <strong>never</strong> talks directly to hardware. This is one of Android's biggest security strengths.</p></div>
+    <div class="box box-def ai"><div class="bt">🧠 Key Understanding</div><p>Android is <strong>not</strong> an application platform. It is a <strong>complete operating system</strong> — just like Windows, Linux, and macOS — but optimized for mobile devices.</p></div>
+    <div class="ic ai"><h4>🐧 Why Android Uses Linux</h4><p>Android reused Linux because it already provides: Process Management, Memory Management, User Separation, File Permissions, Device Driver Support.</p><div style="margin-top:1rem;padding:1rem;background:rgba(0,0,0,0.2);border-radius:8px;font-family:var(--mono);font-size:.85rem;color:var(--cyan)">Android = Linux Kernel + Android Framework + Android Runtime + Applications</div></div>
+    <div class="g2 ai">
+      <div class="ic"><h4>⚙️ Process Management</h4><p>Controls running applications. Android decides which process gets CPU, memory, or should be terminated.</p></div>
+      <div class="ic"><h4>🧠 Memory Management</h4><p>Continuously monitors RAM. When RAM becomes low, Android automatically kills background processes.</p></div>
+      <div class="ic"><h4>💾 Storage Management</h4><p>Manages Internal Storage, SD Card, App Data, Downloads, and Media Files. Each app gets private storage.</p></div>
+      <div class="ic"><h4>🔌 Hardware Management</h4><p>Manages Camera, Microphone, GPS, Bluetooth, Wi-Fi, and NFC. Apps request access; Android grants or denies.</p></div>
+    </div>
+    <div class="box box-info ai"><div class="bt">🌍 Why Android Became Popular</div><ul><li><strong>Open Source</strong> — Manufacturers can use Android freely</li><li><strong>Multiple Price Segments</strong> — Devices from ₹5,000 to ₹2,00,000+</li><li><strong>Huge Ecosystem</strong> — Runs on Phones, Tablets, TVs, Watches, Cars, Smart Displays</li></ul></div>
+    <div class="box box-important ai"><div class="bt">❓ Classroom Question</div><p><strong>Q: Is Android only a phone operating system?</strong> <strong>A: No.</strong> Android powers many types of devices.</p></div>
+    <div class="ms ai"><h3>🏗️ Android Architecture (High-Level)</h3><div class="ad"><div class="al l1">📱 Applications</div><div class="aa"></div><div class="al l2">🔧 Android Framework</div><div class="aa"></div><div class="al l3">⚡ Android Runtime (ART)</div><div class="aa"></div><div class="al l4">🐧 Linux Kernel</div><div class="aa"></div><div class="al l5">🖥️ Hardware</div></div></div>
+    <div class="box box-success ai"><div class="bt">🔬 Practical Demonstration</div><p><strong>Step 1:</strong> Open Settings → Apps. Observe installed apps, permissions, and storage usage.</p><p><strong>Step 2:</strong> Open Settings → Permissions. Observe Camera, Microphone, Location — Android is controlling access, not the application.</p></div>
+    <div class="quiz ai" id="quiz1"><div class="quiz-h"><h4>🧠 Knowledge Check</h4><div class="quiz-s">Score: <span id="q1s">0</span>/3</div></div>
+      <div class="qq" data-correct="2"><div class="qt">1. What kernel does Android use?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">A</span> Windows Kernel</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">B</span> macOS Kernel</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">C</span> Linux Kernel</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">D</span> Unix Kernel</div></div><div class="qf">Android uses the Linux Kernel as its foundation, providing process isolation, memory management, and file permissions.</div></div>
+      <div class="qq" data-correct="2"><div class="qt">2. When an app wants to access the camera, it talks directly to the hardware.</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">A</span> True</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">B</span> False</div></div><div class="qf">False. The app talks to the Android Framework, which then communicates through the Linux Kernel to the hardware.</div></div>
+      <div class="qq" data-correct="3"><div class="qt">3. Android was originally designed for:</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">A</span> Smartphones</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">B</span> Tablets</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">C</span> Digital Cameras</div><div class="qop" onclick="selQuiz(this,'quiz1')"><span class="ol">D</span> Smart TVs</div></div><div class="qf">Android was originally designed for digital cameras before shifting to smartphones.</div></div>
+    </div>
+  </div>
+<div class="section-divider"></div>
+  <div id="android-history">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.1.2 Android History</h3>
+    <div class="box box-info ai"><div class="bt">💡 Start With a Question</div><p><strong>"Do you think Google created Android from the beginning?"</strong> Most say "Yes." Then: <strong>Android existed before Google. Google bought Android and transformed it into the world's most used operating system.</strong></p></div>
+    <div class="box box-def ai"><div class="bt">🏢 Android Inc. (2003)</div><p>Founded in <strong>2003</strong> by: <strong>Andy Rubin</strong> ("Father of Android"), <strong>Rich Miner</strong> (Telecommunications expert), <strong>Nick Sears</strong> (Business strategist), <strong>Chris White</strong> (Software engineer).</p><p><strong>Original Goal:</strong> Create a smart OS for <strong>digital cameras</strong>. Later shifted to smartphones.</p></div>
+    <div class="box box-important ai"><div class="bt">💰 Google Acquires Android</div><p><strong>Year: 2005</strong> — Google purchased Android Inc. for approximately <strong>$50 Million</strong>. Google saw a future where Internet + Mobile Devices = Future of Computing.</p></div>
+    <div class="box box-def ai"><div class="bt">🤝 Open Handset Alliance (2007)</div><p>Google created the <strong>Open Handset Alliance (OHA)</strong> — a group including Google, Samsung, HTC, Motorola, LG, Qualcomm, T-Mobile and others. <strong>Goal:</strong> Create an open mobile platform based on Linux.</p></div>
+    <div class="box box-def ai"><div class="bt">📱 First Android Phone</div><p><strong>HTC Dream (T-Mobile G1)</strong> — Released September 23, 2008. Features: Physical Keyboard, Touch Screen, Trackball Navigation.</p></div>
+    <h4 style="color:var(--cyan);margin:2rem 0 1rem">Android Version Evolution Timeline</h4>
+    <div class="tl">
+      <div class="tli"><div class="tly">2008</div><div class="tlt">Android 1.0</div><div class="tld">Browser, Gmail, Maps, YouTube, Android Market</div></div>
+      <div class="tli"><div class="tly">2009</div><div class="tlt">Android 1.5 — Cupcake</div><div class="tld">On-screen keyboard, Widgets</div></div>
+      <div class="tli"><div class="tly">2009</div><div class="tlt">Android 1.6 — Donut</div><div class="tld">Better search, Improved camera support</div></div>
+      <div class="tli"><div class="tly">2009</div><div class="tlt">Android 2.0/2.1 — Eclair</div><div class="tld">Google Maps Navigation, Multiple account support</div></div>
+      <div class="tli"><div class="tly">2010</div><div class="tlt">Android 2.2 — Froyo</div><div class="tld">Performance improvements, Hotspot support</div></div>
+      <div class="tli"><div class="tly">2010</div><div class="tlt">Android 2.3 — Gingerbread</div><div class="tld">Better battery management, NFC support. Very popular version.</div></div>
+      <div class="tli"><div class="tly">2011</div><div class="tlt">Android 3.0 — Honeycomb</div><div class="tld">Designed specifically for tablets</div></div>
+      <div class="tli"><div class="tly">2011</div><div class="tlt">Android 4.0 — Ice Cream Sandwich</div><div class="tld">Unified Phones + Tablets. Major milestone.</div></div>
+      <div class="tli"><div class="tly">2012</div><div class="tlt">Android 4.1–4.3 — Jelly Bean</div><div class="tld">Project Butter — much smoother UI</div></div>
+      <div class="tli"><div class="tly">2013</div><div class="tlt">Android 4.4 — KitKat</div><div class="tld">Optimized for low RAM devices. Important for global growth.</div></div>
+      <div class="tli"><div class="tly">2014</div><div class="tlt">Android 5.0 — Lollipop</div><div class="tld">Material Design. ART Runtime replaced Dalvik VM.</div></div>
+      <div class="tli"><div class="tly">2015</div><div class="tlt">Android 6.0 — Marshmallow</div><div class="tld"><strong>Runtime Permissions</strong> — permissions requested during runtime. Huge security improvement.</div></div>
+      <div class="tli"><div class="tly">2016</div><div class="tlt">Android 7.0 — Nougat</div><div class="tld">Split-screen multitasking</div></div>
+      <div class="tli"><div class="tly">2017</div><div class="tlt">Android 8.0 — Oreo</div><div class="tld"><strong>Project Treble</strong> — Faster Android updates</div></div>
+      <div class="tli"><div class="tly">2018</div><div class="tlt">Android 9 — Pie</div><div class="tld">Digital Wellbeing, Gesture navigation</div></div>
+      <div class="tli"><div class="tly">2019</div><div class="tlt">Android 10</div><div class="tld">No Dessert Names. Dark Mode, Improved privacy.</div></div>
+      <div class="tli"><div class="tly">2020</div><div class="tlt">Android 11</div><div class="tld">Conversation notifications, One-time permissions</div></div>
+      <div class="tli"><div class="tly">2021</div><div class="tlt">Android 12</div><div class="tld"><strong>Privacy Dashboard</strong> — Camera, Microphone, Location usage tracking</div></div>
+      <div class="tli"><div class="tly">2022</div><div class="tlt">Android 13</div><div class="tld">Notification permissions — POST_NOTIFICATIONS</div></div>
+      <div class="tli"><div class="tly">2023</div><div class="tlt">Android 14</div><div class="tld">Security and performance improvements</div></div>
+      <div class="tli"><div class="tly">2024</div><div class="tlt">Android 15</div><div class="tld">Further privacy and AI enhancements</div></div>
+      <div class="tli"><div class="tly">2025</div><div class="tlt">Android 16</div><div class="tld">AI integration, Security improvements, Better ecosystem support</div></div>
+    </div>
+    <div class="g2 ai">
+      <div class="ic"><h4>📱 Nexus Era</h4><p>Before Pixel, Google created <strong>Nexus Series</strong> (Nexus One, 4, 5, 6P) — pure Android experience. Developers preferred Nexus for fast updates, minimal modifications, clean Android.</p></div>
+      <div class="ic"><h4>📸 Pixel Era</h4><p>Google replaced Nexus with <strong>Pixel Devices</strong> (Pixel 1–9). Receive updates first, security patches first, reference Android implementation. Preferred by researchers.</p></div>
+    </div>
+    <div class="box box-warning ai"><div class="bt">⚠️ Major Android Challenges</div><p><strong>Fragmentation:</strong> Different phones run different Android versions simultaneously. <strong>Slow Updates:</strong> Manufacturers must modify Android before releasing updates. <strong>Google's Solutions:</strong> Project Treble (Android 8) separates Framework/Vendor; Project Mainline (Android 10) updates critical components through Play Store.</p></div>
+    <div class="box box-success ai"><div class="bt">🔬 Android's Impact on Security Research</div><p>Because Android is open-source, researchers can: Reverse APKs, Build Custom ROMs, Unlock Bootloaders, Root Devices, Analyze System Components.</p></div>
+    <h4 style="color:var(--cyan);margin:2rem 0 1rem">🎴 Flashcards — Android History</h4>
+    <div class="fcg">
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Who founded Android?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Andy Rubin, Rich Miner, Nick Sears, and Chris White in 2003</p></div></div></div>
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>When did Google acquire Android?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>2005, for approximately $50 Million</p></div></div></div>
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Original design purpose?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Digital Cameras — before shifting to smartphones</p></div></div></div>
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>First Android phone?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>HTC Dream (T-Mobile G1), Sept 23, 2008</p></div></div></div>
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>What is Project Treble?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Android 8 — separates Framework/Vendor for faster updates</p></div></div></div>
+      <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Why end dessert names?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Simpler global naming — Android 10, 11, 12 are universal</p></div></div></div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="security-model">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.1.3 Android Security Model Overview</h3>
+    <div class="box box-info ai"><div class="bt">💡 Start With a Question</div><p><strong>"What would happen if every application on your phone had unlimited access?"</strong> Instagram reading WhatsApp messages. A flashlight app accessing banking passwords. <strong>Android security exists because applications cannot be trusted by default.</strong></p></div>
+    <div class="box box-def ai"><div class="bt">🔒 Core Philosophy</div><p><strong>Android assumes every application could potentially be malicious.</strong> This does NOT mean every app is malware. It means Android never blindly trusts applications.</p></div>
+    <div class="ana ai"><h4>✈️ Airport Security Analogy</h4><p style="color:var(--gray);font-size:.85rem">Like an airport with multiple security layers — if one control fails, others still exist. This is called <strong>Defense in Depth</strong>.</p></div>
+    <div class="box box-important ai"><div class="bt">🎯 Why Android Needs Security</div><p>Modern smartphones contain: Personal Information (Photos, Contacts, Messages), Financial Information (Banking, UPI), Corporate Information (Emails, VPN), Authentication Data (Passwords, Tokens). A smartphone contains more sensitive information than many laptops.</p></div>
+    <div class="box box-success ai"><div class="bt">📐 Three Security Principles</div><div class="g3" style="margin-top:.75rem"><div class="ic"><h4>1. Least Privilege</h4><p>Apps receive only permissions they need. A calculator doesn't need Camera access.</p></div><div class="ic"><h4>2. Isolation</h4><p>Apps must not interfere with each other. Instagram cannot access WhatsApp's chats.</p></div><div class="ic"><h4>3. User Consent</h4><p>Users decide what sensitive resources apps can access via permission prompts.</p></div></div></div>
+    <h4 style="color:var(--cyan);margin:2rem 0 1rem">🛡️ Android Security Layers</h4>
+    <div class="sl ai">
+      <div class="ssl">🛡️ Layer 7 — Google Play Protect</div><div class="ssa"></div>
+      <div class="ssl">🥾 Layer 6 — Verified Boot</div><div class="ssa"></div>
+      <div class="ssl">🔒 Layer 5 — SELinux (MAC)</div><div class="ssa"></div>
+      <div class="ssl">🔐 Layer 4 — Application Signing</div><div class="ssa"></div>
+      <div class="ssl">📋 Layer 3 — Permission Model</div><div class="ssa"></div>
+      <div class="ssl">📦 Layer 2 — Application Sandbox</div><div class="ssa"></div>
+      <div class="ssl">🐧 Layer 1 — Linux Kernel Security</div>
+    </div>
+    <div class="g2 ai" style="margin-top:1.5rem">
+      <div class="ic"><h4>🐧 Linux Kernel</h4><p>Process Isolation, User Separation (every app gets own UID), File Permissions, Memory Protection. Foundation of all security.</p></div>
+      <div class="ic"><h4>📦 Application Sandbox</h4><p>Every app runs in isolated environment with own files, memory, processes. Apps cannot directly access each other.</p></div>
+      <div class="ic"><h4>📋 Permission Model</h4><p>Sensitive resources (Camera, Contacts, Location) require explicit permission. Users decide.</p></div>
+      <div class="ic"><h4>🔐 App Signing</h4><p>Every APK must be digitally signed. Provides developer identity and tamper detection.</p></div>
+      <div class="ic"><h4>🔒 SELinux</h4><p>Mandatory Access Control. Even with elevated privileges, access remains restricted.</p></div>
+      <div class="ic"><h4>🥾 Verified Boot</h4><p>Verifies system integrity during startup. Prevents rootkits and malicious firmware.</p></div>
+    </div>
+    <div class="ic ai" style="margin-top:1rem"><h4>🛡️ Google Play Protect</h4><p>Android's built-in malware defense: App Scanning, Malware Detection, Behavioral Analysis, Device Protection, Removal Assistance.</p></div>
+    <div class="smc ai" id="sim-attack">
+      <div class="smt">🎯 Attack Scenario Simulation</div>
+      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1rem">A malicious flashlight app is installed. Watch how Android's security layers stop the attack:</p>
+      <div class="sms">
+        <div class="smst" id="as1">📱 Malicious Flashlight App Installed</div><div class="sma" id="aa1"></div>
+        <div class="smst" id="as2">❌ Tries reading WhatsApp messages</div><div class="sma" id="aa2"></div>
+        <div class="smst" id="as3">🛡️ Blocked by: Sandbox</div><div class="sma" id="aa3"></div>
+        <div class="smst" id="as4">❌ Tries accessing contacts</div><div class="sma" id="aa4"></div>
+        <div class="smst" id="as5">🛡️ Blocked by: Permission Model</div><div class="sma" id="aa5"></div>
+        <div class="smst" id="as6">❌ Tries escalating privileges</div><div class="sma" id="aa6"></div>
+        <div class="smst" id="as7">🛡️ Blocked by: SELinux</div><div class="sma" id="aa7"></div>
+        <div class="smst" id="as8">❌ Tries modifying the OS</div><div class="sma" id="aa8"></div>
+        <div class="smst" id="as9">🛡️ Blocked by: Verified Boot</div><div class="sma" id="aa9"></div>
+        <div class="smst" id="as10">🛡️ Detected by: Play Protect</div>
+      </div>
+      <div class="smc-ctrls"><button class="smb primary" onclick="runAttackSim()">▶ Run Simulation</button><button class="smb" onclick="resetAttackSim()">↺ Reset</button></div>
+    </div>
+    <div class="pcard ai"><h4>🔬 Pentester Perspective</h4><p style="color:var(--gray);font-size:.85rem">Everything you learn later attempts to bypass one or more Android security controls:</p><table class="ct" style="margin-top:.75rem"><tr><th>Future Topic</th><th>Security Control Tested</th></tr><tr><td>Rooting</td><td>Linux Security</td></tr><tr><td>Sandbox Escape</td><td>Application Isolation</td></tr><tr><td>Permission Abuse</td><td>Permission Model</td></tr><tr><td>Frida Hooking</td><td>Runtime Security</td></tr><tr><td>SSL Pinning Bypass</td><td>Application Security Logic</td></tr><tr><td>APK Repackaging</td><td>Application Signing</td></tr><tr><td>Root Detection Bypass</td><td>Device Trust Verification</td></tr></table></div>
+    <div class="quiz ai" id="quiz2"><div class="quiz-h"><h4>🧠 Knowledge Check — Security Model</h4><div class="quiz-s">Score: <span id="q2s">0</span>/3</div></div>
+      <div class="qq" data-correct="2"><div class="qt">1. What does "Defense in Depth" mean?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">A</span> Strongest single security measure</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">B</span> Multiple overlapping security layers</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">C</span> Linux kernel only</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">D</span> Encrypting all data</div></div><div class="qf">Multiple layers protect the device. If one fails, others still protect.</div></div>
+      <div class="qq" data-correct="1"><div class="qt">2. Android's security philosophy assumes:</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">A</span> Every app could be malicious</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">B</span> Every app is safe</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">C</span> Only Play Store apps are safe</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">D</span> Security is user's job</div></div><div class="qf">Android assumes every app could potentially be malicious.</div></div>
+      <div class="qq" data-correct="3"><div class="qt">3. Which provides Mandatory Access Control?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">A</span> Linux Kernel</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">B</span> Sandbox</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">C</span> SELinux</div><div class="qop" onclick="selQuiz(this,'quiz2')"><span class="ol">D</span> Play Protect</div></div><div class="qf">SELinux provides Mandatory Access Control (MAC).</div></div>
+    </div>
+    <div class="tk ai"><h4>✅ Module 1.1 — Key Takeaways</h4><ol><li>Android is a Linux-based OS managing all phone hardware and software resources.</li><li>Apps never talk directly to hardware — Android Framework mediates all access.</li><li>Android was founded in 2003, acquired by Google in 2005, originally targeting digital cameras.</li><li>HTC Dream was the first Android phone (2008).</li><li>Android evolved through dessert-named versions; Android 10 ended this convention.</li><li>Android assumes apps cannot be trusted and uses Defense in Depth with 7+ layers.</li><li>Linux Kernel is the foundation of all Android security.</li><li>Every application runs in its own sandbox with its own UID.</li><li>SELinux provides Mandatory Access Control.</li><li>Most pentesting techniques attempt to bypass one or more security layers.</li></ol></div>
+  </div>
+</div>
+
+<!-- MODULE 1.2 -->
+<div class="section" id="module-1-2">
+  <div class="section-header ai"><div class="mt">📚 MODULE 1.2</div><h2>Android Ecosystem</h2><p class="desc">Understand how Android reaches users and how applications reach devices.</p></div>
+  <div id="ecosystem-overview">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.2.1 Ecosystem Overview</h3>
+    <div class="box box-info ai"><div class="bt">💡 Start With a Question</div><p><strong>"How does WhatsApp reach your phone?"</strong> From Play Store. But how does it reach Play Store? Developer → APK/AAB → Play Store → Google Security Checks → User Downloads → Device.</p></div>
+    <div class="ana ai"><h4>🍔 Food Delivery Analogy</h4><table class="at"><tr><th>Food Delivery</th><th>Android Ecosystem</th></tr><tr><td>Restaurant</td><td>Developer</td></tr><tr><td>Delivery App</td><td>Play Store</td></tr><tr><td>Delivery Partner</td><td>Google Verification</td></tr><tr><td>Customer</td><td>Android Device → User</td></tr></table></div>
+    <h4 style="color:var(--cyan);margin:2rem 0 1rem">📱 Android Device Categories</h4>
+    <div class="g3 ai">
+      <div class="sc"><div class="si">📱</div><div class="sv">Smartphones</div><div class="sl">Samsung, Pixel, OnePlus, Xiaomi</div></div>
+      <div class="sc"><div class="si">📋</div><div class="sv">Tablets</div><div class="sl">Galaxy Tab, Lenovo Tab</div></div>
+      <div class="sc"><div class="si">📺</div><div class="sv">Smart TVs</div><div class="sl">Sony Android TV, Google TV</div></div>
+      <div class="sc"><div class="si">⌚</div><div class="sv">Wearables</div><div class="sl">Galaxy Watch, Pixel Watch</div></div>
+      <div class="sc"><div class="si">🚗</div><div class="sv">Automotive</div><div class="sl">Android Auto</div></div>
+      <div class="sc"><div class="si">🥽</div><div class="sv">XR / AR / VR</div><div class="sl">Android XR Devices</div></div>
+    </div>
+    <div class="box box-important ai"><div class="bt">❓ Classroom Question</div><p><strong>Q: Is Android a phone OS?</strong> <strong>A: No.</strong> Android is a device OS. Phones are only one part.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="play-store">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.2.2 Google Play Store &amp; APK Distribution</h3>
+    <div class="box box-def ai"><div class="bt">🏪 What Is Google Play Store?</div><p>Android's official marketplace — Distribution, Security, and Update platform. Without it users would search random websites for APKs.</p></div>
+    <div class="fc ai"><div class="fn primary">👨‍💻 Developer Creates App</div><div class="fa"></div><div class="fn">📤 Upload APK/AAB</div><div class="fa"></div><div class="fn">🔍 Google Security Review</div><div class="fa"></div><div class="fn">🏪 Published to Play Store</div><div class="fa"></div><div class="fn">📲 User Downloads</div></div>
+    <div class="g2 ai">
+      <div class="box box-def"><div class="bt">📦 What Is APK?</div><p><strong>Android Package Kit</strong> — Android's application format. Windows → .exe, Android → .apk. Contains: Code, Resources, Images, Configs, Certificates.</p></div>
+      <div class="box box-def"><div class="bt">📦 APK Installation</div><div class="fc"><div class="fn primary">APK File</div><div class="fa"></div><div class="fn">Package Manager</div><div class="fa"></div><div class="fn">Verification</div><div class="fa"></div><div class="fn success">Installed</div></div></div>
+    </div>
+    <div class="box box-info ai"><div class="bt">📦 From APK to AAB</div><p>Modern Android uses <strong>Android App Bundle (AAB)</strong>. Google generates optimized APKs for each device — smaller downloads, better performance.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="sideloading">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.2.3 Sideloading &amp; App Signing</h3>
+    <div class="box box-warning ai"><div class="bt">📥 What Is Sideloading?</div><p>Installing apps from outside Play Store. Why: Beta Testing, Region Restrictions, Enterprise Apps, Security Research.</p></div>
+    <div class="g2 ai">
+      <div class="box box-danger"><div class="bt">⚠️ Risk 1 — Malware</div><p>Fake apps with Spyware, Trojans, Keyloggers. Example: "WhatsApp.apk" containing malware.</p></div>
+      <div class="box box-danger"><div class="bt">⚠️ Risk 2 — Modified Apps</div><p>Attackers repackage legitimate apps, add malicious code, redistribute. No security screening.</p></div>
+    </div>
+    <div class="box box-def ai"><div class="bt">🔐 What Is App Signing?</div><p>Every APK must be <strong>digitally signed</strong>. Provides: Developer Identity, App Integrity, Update Authenticity. Different signatures = rejected update.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="play-protect">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.2.4 Google Play Protect</h3>
+    <div class="box box-def ai"><div class="bt">🛡️ What Is Play Protect?</div><p>Android's built-in malware defense. Runs continuously: App Scanning, Malware Detection, Behavioral Analysis, Device Protection.</p></div>
+    <div class="fc ai"><div class="fn primary">📲 App Installed</div><div class="fa"></div><div class="fn">🔍 Play Protect Scan</div><div class="fa"></div><div class="fn">📊 Risk Analysis</div><div class="fa"></div><div class="fb"><div class="fbi"><div class="fn success">✅ Safe</div></div><div class="fbi"><div class="fn fail">❌ Malware — Blocked</div></div></div></div>
+    <div class="box box-important ai"><div class="bt">🔬 Real World Example</div><p>A flashlight app requests: Camera, Contacts, SMS, Microphone, Location. Play Protect may flag it — <strong>why would a flashlight need SMS access?</strong></p></div>
+    <div class="ms ai"><h3>🔗 Ecosystem Security Flow</h3><div class="fc"><div class="fn primary">👨‍💻 Developer</div><div class="fa"></div><div class="fn">📦 Build APK/AAB</div><div class="fa"></div><div class="fn">🔐 App Signing</div><div class="fa"></div><div class="fn">🏪 Play Store</div><div class="fa"></div><div class="fn">🔍 Google Security</div><div class="fa"></div><div class="fn">📲 User Download</div><div class="fa"></div><div class="fn">🛡️ Play Protect</div><div class="fa"></div><div class="fn success">▶ Runs</div></div></div>
+    <div class="pcard ai"><h4>🔬 Pentester View</h4><table class="ct"><tr><th>Component</th><th>Security Interest</th></tr><tr><td>APK</td><td>Reverse Engineering</td></tr><tr><td>Signing</td><td>Signature Verification</td></tr><tr><td>Sideloading</td><td>Malware Distribution</td></tr><tr><td>Play Store</td><td>Supply Chain Security</td></tr><tr><td>Play Protect</td><td>Detection Evasion</td></tr></table></div>
+    <div class="quiz ai" id="quiz3"><div class="quiz-h"><h4>🧠 Knowledge Check — Ecosystem</h4><div class="quiz-s">Score: <span id="q3s">0</span>/3</div></div>
+      <div class="qq" data-correct="2"><div class="qt">1. What does AAB stand for?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">A</span> Android Application Binary</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">B</span> Android App Bundle</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">C</span> Android Access Block</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">D</span> Android Auth Bridge</div></div><div class="qf">AAB = Android App Bundle — generates optimized APKs per device.</div></div>
+      <div class="qq" data-correct="1"><div class="qt">2. Why must apps be digitally signed?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">A</span> Verify identity and detect tampering</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">B</span> Encrypt APK contents</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">C</span> Faster loading</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">D</span> Play Store listing</div></div><div class="qf">Signing verifies identity and ensures integrity — modified APKs have broken signatures.</div></div>
+      <div class="qq" data-correct="3"><div class="qt">3. Main risk of sideloading?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">A</span> Slower apps</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">B</span> More storage</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">C</span> No security screening — malware risk</div><div class="qop" onclick="selQuiz(this,'quiz3')"><span class="ol">D</span> App crashes</div></div><div class="qf">Sideloading bypasses Play Store security checks.</div></div>
+    </div>
+    <div class="tk ai"><h4>✅ Module 1.2 — Key Takeaways</h4><ol><li>Android powers many device categories, not only smartphones.</li><li>Play Store combines distribution, security, and updates.</li><li>APK is the app format; AAB is the modern Play Store format.</li><li>Sideloading = installing outside Play Store — significant security risks.</li><li>Every app must be digitally signed for authenticity and integrity.</li><li>Play Protect continuously scans for threats.</li><li>Ecosystem components are potential pentest attack surfaces.</li></ol></div>
+  </div>
+</div>
+
+<!-- MODULE 1.3 -->
+<div class="section" id="module-1-3">
+  <div class="section-header ai"><div class="mt">📚 MODULE 1.3</div><h2>Android Security Fundamentals</h2><p class="desc">Think like a security professional — CIA, threats, sandboxing, permissions, and SELinux.</p></div>
+  <div id="cia-mobile">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.1 CIA in Mobile Applications</h3>
+    <div class="box box-info ai"><div class="bt">💡 Start With a Question</div><p><strong>"How much of your life is stored on your phone?"</strong> Photos, Banking, WhatsApp, Email, UPI, Passwords, Social Media, Documents. What if a malicious app gained full access?</p></div>
+    <div class="box box-def ai"><div class="bt">🔐 What is CIA?</div><p><strong>Confidentiality, Integrity, Availability</strong> — the three pillars of cybersecurity.</p></div>
+    <div class="g3 ai">
+      <div class="ic" style="border-left:3px solid var(--blue)"><h4 style="color:var(--blue)">🔒 Confidentiality</h4><p><strong>Only authorized people access information.</strong> Your chats should only be visible to you and the recipient.</p><div style="margin-top:.5rem"><span class="tag tag-blue">Sandbox</span> <span class="tag tag-blue">Permissions</span> <span class="tag tag-blue">Encryption</span></div></div>
+      <div class="ic" style="border-left:3px solid var(--green)"><h4 style="color:var(--green)">🛡️ Integrity</h4><p><strong>Data should not be modified without authorization.</strong> If malware changes bank balance, integrity is broken.</p><div style="margin-top:.5rem"><span class="tag tag-green">APK Signing</span> <span class="tag tag-green">Verified Boot</span></div></div>
+      <div class="ic" style="border-left:3px solid var(--purple)"><h4 style="color:var(--purple)">⚡ Availability</h4><p><strong>Systems accessible when needed.</strong> If ransomware locks your phone, availability is compromised.</p><div style="margin-top:.5rem"><span class="tag tag-purple">Memory Mgmt</span> <span class="tag tag-purple">DoS Protections</span></div></div>
+    </div>
+    <table class="ct ai"><tr><th>CIA Element</th><th>Android Example</th></tr><tr><td>Confidentiality</td><td>WhatsApp messages protected by sandbox + encryption</td></tr><tr><td>Integrity</td><td>APK signatures prevent modification</td></tr><tr><td>Availability</td><td>Memory management keeps banking app accessible</td></tr></table>
+  </div>
+  <div class="section-divider"></div>
+  <div id="threat-landscape">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.2 Mobile Threat Landscape</h3>
+    <div class="box box-warning ai"><div class="bt">⚠️ Why Mobile Is a Target</div><p>Phones contain: Identity, Money, Communications, Auth Tokens, Personal Data. To attackers, a smartphone is a goldmine.</p></div>
+    <div class="g2 ai">
+      <div class="box box-danger"><div class="bt">🦠 Malware</div><p>Banking Trojans, Spyware, Ransomware, Adware. Fake banking app steals credentials — money transferred.</p></div>
+      <div class="box box-danger"><div class="bt">🕵️ Spyware</div><p>Collects Location, Contacts, Messages, Calls. Uploads everything to attacker servers.</p></div>
+      <div class="box box-danger"><div class="bt">🎣 Phishing</div><p>Fake login screens for Gmail, Facebook, Banking. Credentials stolen.</p></div>
+      <div class="box box-danger"><div class="bt">🔓 Credential Theft</div><p>Targets Passwords, Session Tokens, Banking Credentials.</p></div>
+      <div class="box box-warning"><div class="bt">📤 Data Leakage</div><p>API Keys, Tokens, Personal Info stored insecurely. Very common vulnerability.</p></div>
+      <div class="box box-warning"><div class="bt">🌐 MITM Attacks</div><p>Attacker intercepts Phone ↔ Server traffic. Sensitive data stolen.</p></div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="security-architecture">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.3 Android Security Architecture</h3>
+    <div class="box box-def ai"><div class="bt">🔒 Security Philosophy</div><p><strong>Never trust applications.</strong> Defense in Depth — multiple layers protect the device.</p></div>
+    <div class="sl ai"><div class="ssl">🛡️ Google Play Protect</div><div class="ssa"></div><div class="ssl">🥾 Verified Boot</div><div class="ssa"></div><div class="ssl">🔒 SELinux</div><div class="ssa"></div><div class="ssl">📋 Permission Model</div><div class="ssa"></div><div class="ssl">📦 Application Sandbox</div><div class="ssa"></div><div class="ssl">🐧 Linux Kernel</div></div>
+    <div class="box box-important ai"><div class="bt">📝 Remember</div><p>If one layer fails, others still protect. Each layer protects the one above it.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="sandboxing">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.4 Application Sandboxing</h3>
+    <div class="box box-def ai"><div class="bt">📦 What Is Sandboxing?</div><p>Isolated environment where each app gets its own Memory, Files, and Processes. They cannot directly access each other.</p></div>
+    <div class="ana ai"><h4>🏢 Apartment Building Analogy</h4><p style="color:var(--gray);font-size:.85rem">Each app gets its own apartment. Apps cannot enter neighboring apartments without permission.</p></div>
+    <div class="smc ai" id="sim-sandbox">
+      <div class="smt">🎯 Sandbox Simulation</div>
+      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1rem">Instagram tries to access WhatsApp data:</p>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start;margin:1rem 0">
+        <div class="ic" style="text-align:center;border-color:var(--blue)"><h4 style="color:var(--blue)">💬 WhatsApp</h4><p style="font-size:.8rem">📁 /data/data/com.whatsapp</p><p style="font-size:.8rem;color:var(--green)">✅ Own files &amp; memory</p></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.5rem;padding-top:2rem"><div id="sb-arrow" style="font-size:2rem;opacity:.3;transition:all .5s">↔</div><div id="sb-status" style="font-size:.8rem;color:var(--gray);text-align:center;max-width:100px;transition:all .5s">Click Run</div></div>
+        <div class="ic" style="text-align:center;border-color:var(--purple)"><h4 style="color:var(--purple)">📷 Instagram</h4><p style="font-size:.8rem">📁 /data/data/com.instagram</p><p style="font-size:.8rem;color:var(--green)">✅ Own files &amp; memory</p></div>
+      </div>
+      <div class="smc-ctrls"><button class="smb primary" onclick="runSandboxSim()">▶ Instagram reads WhatsApp data</button><button class="smb" onclick="resetSandboxSim()">↺ Reset</button></div>
+      <div class="smr" id="sb-result"></div>
+    </div>
+    <div class="box box-important ai"><div class="bt">⚠️ Why This Matters</div><p>Without sandboxing: Any app could steal data from every other app. Android would be unusable.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="permissions">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.5 Android Permissions</h3>
+    <div class="box box-def ai"><div class="bt">📋 What Is a Permission?</div><p>Android's approval mechanism. Apps request access. Users decide. "Allow WhatsApp to use Camera?" — User decides.</p></div>
+    <div class="g2 ai">
+      <div class="ic" style="border-left:3px solid var(--green)"><h4 style="color:var(--green)">✅ Normal Permissions</h4><p>Low risk. Auto-granted. <code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code></p></div>
+      <div class="ic" style="border-left:3px solid var(--warning)"><h4 style="color:var(--warning)">⚠️ Dangerous Permissions</h4><p>Sensitive. Require user approval. <code>CAMERA</code>, <code>READ_CONTACTS</code>, <code>RECORD_AUDIO</code></p></div>
+    </div>
+    <div class="box box-success ai"><div class="bt">🆕 Runtime Permissions (Android 6+)</div><p><strong>Before:</strong> ALL permissions at install. <strong>After:</strong> Requested when needed — major security improvement.</p></div>
+    <div class="smc ai" id="sim-permission">
+      <div class="smt">🎯 Permission Request Simulation</div>
+      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1rem">Watch how Android handles permission requests:</p>
+      <div class="sms">
+        <div class="smst" id="ps1">💬 WhatsApp taps Camera button</div><div class="sma" id="pa1"></div>
+        <div class="smst" id="ps2">📋 Requests CAMERA permission</div><div class="sma" id="pa2"></div>
+        <div class="smst" id="ps3">🤖 Framework checks: Has user granted CAMERA?</div><div class="sma" id="pa3"></div>
+        <div class="smst" id="ps4">❓ Shows permission dialog to user</div><div class="sma" id="pa4"></div>
+        <div class="smst" id="ps5">👆 User taps "Allow" or "Deny"</div>
+      </div>
+      <div class="smc-ctrls"><button class="smb primary" onclick="runPermSim('allow')">▶ User Allows</button><button class="smb" onclick="runPermSim('deny')">▶ User Denies</button><button class="smb" onclick="resetPermSim()">↺ Reset</button></div>
+      <div class="smr" id="ps-result"></div>
+    </div>
+    <div class="box box-warning ai"><div class="bt">⚠️ Permission Abuse</div><p>A Flashlight App requesting Contacts, SMS, Location, Camera — students should immediately identify this as suspicious.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div id="selinux">
+    <h3 style="color:var(--cyan);margin-bottom:1.5rem">1.3.6 SELinux Overview</h3>
+    <div class="box box-def ai"><div class="bt">🔒 What Is SELinux?</div><p><strong>Security Enhanced Linux</strong> — provides <strong>Mandatory Access Control (MAC)</strong>. Even with elevated privileges, access remains restricted.</p></div>
+    <div class="ana ai"><h4>🏰 Analogy</h4><table class="at"><tr><th>Linux Permissions</th><th>SELinux</th></tr><tr><td>Security Guard</td><td>Military Commander</td></tr><tr><td>Controls building entry</td><td>Controls every room</td></tr></table></div>
+    <div class="g2 ai">
+      <div class="ic" style="border-left:3px solid var(--green)"><h4 style="color:var(--green)">🔒 Enforcing</h4><p>Policies active. Violations blocked. Normal mode.</p></div>
+      <div class="ic" style="border-left:3px solid var(--warning)"><h4 style="color:var(--warning)">📝 Permissive</h4><p>Violations logged but NOT blocked. Debugging mode.</p></div>
+    </div>
+    <div class="pcard ai"><h4>🔬 Pentester Perspective</h4><p style="color:var(--gray);font-size:.85rem">Rooting, Privilege Escalation, Frida, Custom ROMs — all interact with SELinux. Many attacks fail because SELinux blocks them.</p></div>
+  </div>
+  <div class="section-divider"></div>
+  <div class="ms ai">
+    <h3>🔗 Putting It All Together</h3>
+    <div class="fc" style="margin-top:1rem"><div class="fn primary">🦠 Malicious App Installed</div><div class="fa"></div><div class="fn">Sandbox</div><div class="fa"></div><div class="fn">Permissions</div><div class="fa"></div><div class="fn">SELinux</div><div class="fa"></div><div class="fn">Verified Boot</div><div class="fa"></div><div class="fn success">Play Protect → Detected</div></div>
+  </div>
+  <div class="quiz ai" id="quiz4"><div class="quiz-h"><h4>🧠 Knowledge Check — Security Fundamentals</h4><div class="quiz-s">Score: <span id="q4s">0</span>/4</div></div>
+    <div class="qq" data-correct="3"><div class="qt">1. CIA stands for?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">A</span> Computer, Internet, Application</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">B</span> Code, Injection, Authentication</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">C</span> Confidentiality, Integrity, Availability</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">D</span> Control, Identify, Access</div></div><div class="qf">CIA = Confidentiality, Integrity, Availability.</div></div>
+    <div class="qq" data-correct="2"><div class="qt">2. Sandboxing prevents:</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">A</span> Internet access</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">B</span> Direct cross-app data access</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">C</span> Camera use</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">D</span> App installation</div></div><div class="qf">Sandboxing isolates each app with separate files, memory, processes.</div></div>
+    <div class="qq" data-correct="1"><div class="qt">3. Runtime Permissions introduced in?</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">A</span> Android 6.0 (Marshmallow)</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">B</span> Android 4.0</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">C</span> Android 10</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">D</span> Android 8.0</div></div><div class="qf">Android 6.0 Marshmallow introduced Runtime Permissions.</div></div>
+    <div class="qq" data-correct="4"><div class="qt">4. SELinux provides:</div><div class="qo"><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">A</span> DAC</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">B</span> RBAC</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">C</span> Rule-Based</div><div class="qop" onclick="selQuiz(this,'quiz4')"><span class="ol">D</span> Mandatory Access Control</div></div><div class="qf">SELinux provides Mandatory Access Control (MAC).</div></div>
+  </div>
+  <h4 style="color:var(--cyan);margin:2rem 0 1rem">🎴 Flashcards — Security Fundamentals</h4>
+  <div class="fcg">
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Three pillars of cybersecurity?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Confidentiality, Integrity, Availability</p></div></div></div>
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>What is sandboxing?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Isolated environments preventing cross-app data access</p></div></div></div>
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>What is SELinux?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Mandatory Access Control — restricts even elevated privileges</p></div></div></div>
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Runtime Permissions change?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Before: all at install. After: requested when needed (Android 6+)</p></div></div></div>
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>What is a MITM attack?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Man-In-The-Middle — attacker intercepts phone-server traffic</p></div></div></div>
+    <div class="fcard" onclick="this.classList.toggle('fl')"><div class="fcard-in"><div class="fcard-f"><h4>Normal vs Dangerous permissions?</h4><p>Click to reveal</p></div><div class="fcard-b"><p>Normal: auto-granted (INTERNET). Dangerous: require user approval (CAMERA)</p></div></div></div>
+  </div>
+  <div class="tk ai"><h4>✅ Module 1.3 — Key Takeaways</h4><ol><li>CIA = Confidentiality, Integrity, Availability.</li><li>Mobile devices contain highly valuable data — prime targets.</li><li>Android faces malware, phishing, spyware, network attacks.</li><li>Defense-in-Depth with multiple layers.</li><li>Linux Kernel is the foundation.</li><li>Every app runs in its own sandbox.</li><li>Permissions control sensitive access — Runtime (Android 6+).</li><li>SELinux provides Mandatory Access Control.</li><li>Multiple layers work together.</li><li>Understanding fundamentals is critical before pentesting.</li></ol></div>
+</div>
+
+<!-- REVISION DASHBOARD -->
+<div class="section" id="revision-dashboard">
+  <div class="section-header ai"><div class="mt">★ REVISION</div><h2>Revision Dashboard</h2><p class="desc">Quick reference for everything in Module 1.</p></div>
+  <div class="ms ai"><h3>🏗️ Architecture Overview</h3><div class="ad"><div class="al l1">📱 Applications</div><div class="aa"></div><div class="al l2">🔧 Android Framework</div><div class="aa"></div><div class="al l3">⚡ ART Runtime</div><div class="aa"></div><div class="al l4">🐧 Linux Kernel</div><div class="aa"></div><div class="al l5">🖥️ Hardware</div></div></div>
+  <div class="ms ai"><h3>🛡️ Security Layers</h3><div class="sl"><div class="ssl">🛡️ Play Protect — Malware detection</div><div class="ssa"></div><div class="ssl">🥾 Verified Boot — System integrity</div><div class="ssa"></div><div class="ssl">🔒 SELinux — Mandatory Access Control</div><div class="ssa"></div><div class="ssl">🔐 App Signing — Identity &amp; tamper detection</div><div class="ssa"></div><div class="ssl">📋 Permission Model — User consent</div><div class="ssa"></div><div class="ssl">📦 Sandbox — Isolated environments</div><div class="ssa"></div><div class="ssl">🐧 Linux Kernel — Foundation</div></div></div>
+  <div class="ms ai"><h3>📅 Key Milestones</h3><table class="ct"><tr><th>Year</th><th>Version</th><th>Feature</th></tr><tr><td>2003</td><td>—</td><td>Android Inc. Founded</td></tr><tr><td>2005</td><td>—</td><td>Google Acquires Android</td></tr><tr><td>2008</td><td>1.0 / HTC Dream</td><td>First Android Phone</td></tr><tr><td>2014</td><td>5.0 Lollipop</td><td>Material Design, ART Runtime</td></tr><tr><td>2015</td><td>6.0 Marshmallow</td><td>Runtime Permissions</td></tr><tr><td>2017</td><td>8.0 Oreo</td><td>Project Treble</td></tr><tr><td>2019</td><td>10</td><td>No Dessert Names, Project Mainline</td></tr><tr><td>2021</td><td>12</td><td>Privacy Dashboard</td></tr><tr><td>2025</td><td>16</td><td>AI Integration</td></tr></table></div>
+  <div class="ms ai"><h3>📚 Key Terminologies</h3><div class="g2"><div class="ic"><h4>AOSP</h4><p>Android Open Source Project — open-source release</p></div><div class="ic"><h4>GMS</h4><p>Google Mobile Services — proprietary services</p></div><div class="ic"><h4>OEM</h4><p>Original Equipment Manufacturer — Samsung, Xiaomi</p></div><div class="ic"><h4>APK</h4><p>Android Package Kit — app file format</p></div><div class="ic"><h4>AAB</h4><p>Android App Bundle — modern format</p></div><div class="ic"><h4>ART</h4><p>Android Runtime — replaced Dalvik VM</p></div><div class="ic"><h4>SELinux</h4><p>Security Enhanced Linux — MAC system</p></div><div class="ic"><h4>UID</h4><p>User ID — unique per app</p></div></div></div>
+  <div class="ms ai"><h3>🎤 Common Interview Questions</h3>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q1</div><div class="qtx">Difference between AOSP and GMS?</div><div class="qa">AOSP is open-source Android any manufacturer can use. GMS includes proprietary Google apps (Play Store, Gmail, Maps) requiring a licensing agreement.</div></div>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q2</div><div class="qtx">How does Android enforce application isolation?</div><div class="qa">Each app gets a unique Linux UID. The kernel enforces file permissions and process isolation via sandboxing.</div></div>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q3</div><div class="qtx">Role of SELinux in Android security?</div><div class="qa">Provides Mandatory Access Control. Even with elevated privileges, SELinux policies restrict resource access.</div></div>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q4</div><div class="qtx">Explain Defense in Depth in Android.</div><div class="qa">7+ layers: Linux Kernel, Sandbox, Permissions, Signing, SELinux, Verified Boot, Play Protect. No single point of failure.</div></div>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q5</div><div class="qtx">Why Runtime Permissions?</div><div class="qa">Before: all permissions at install (users didn't read). After: requested when needed — informed consent at moment of use.</div></div>
+    <div class="qb" onclick="this.classList.toggle('rev')"><div class="ql">Q6</div><div class="qtx">What is Project Treble?</div><div class="qa">Android 8.0 — separates Framework from Vendor implementations. Allows faster framework updates independent of OEM modifications.</div></div>
+  </div>
+  <div class="box box-info ai"><div class="bt">🚀 What's Next?</div><p><strong>Module 2 — Android is Linux</strong> — where sandboxing, UIDs, permissions, processes, and SELinux come from Linux. The real security research begins.</p></div>
+</div>
+
+<div style="text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);color:var(--gray);font-size:.85rem">
+  <p>Android Fundamentals — Cybersecurity Learning Platform</p>
+  <p style="font-size:.75rem;opacity:.6">Module 1 Complete &bull; 3 Modules &bull; ~45-60 min</p>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+// Progress Bar
+window.addEventListener('scroll',function(){
+  var s=document.documentElement.scrollTop,d=document.documentElement.scrollHeight-document.documentElement.clientHeight,p=Math.round(s/d*100);
+  document.getElementById('progress-bar').style.width=p+'%';
+  document.getElementById('heroProgressFill').style.width=p+'%';
+  document.getElementById('progressText').textContent=p+'%';
+  var b=document.getElementById('backToTop');
+  if(s>500){b.classList.add('visible')}else{b.classList.remove('visible')}
+});
+document.getElementById('backToTop').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+
+// Mobile Nav
+document.getElementById('mobileToggle').addEventListener('click',function(){document.getElementById('navLinks').classList.toggle('open')});
+
+// TOC Toggle
+function toggleTOC(){document.getElementById('tocBody').classList.toggle('collapsed');document.getElementById('tocToggle').classList.toggle('open')}
+function scrollToSection(id){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+
+// Scroll Animations - with fallback guarantee
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');if(e.target.classList.contains('tli'))e.target.classList.add('visible')}})},{threshold:0.01,rootMargin:'50px'});
+document.querySelectorAll('.ai,.tli').forEach(function(el){obs.observe(el)});
+// Fallback: ensure ALL animated elements become visible after load
+window.addEventListener('load',function(){
+  document.querySelectorAll('.ai').forEach(function(el){el.classList.add('vis')});
+  document.querySelectorAll('.tli').forEach(function(el){el.classList.add('visible')});
+});
+// Double fallback: force visibility after 2s no matter what
+setTimeout(function(){
+  document.querySelectorAll('.ai').forEach(function(el){el.classList.add('vis')});
+  document.querySelectorAll('.tli').forEach(function(el){el.classList.add('visible')});
+},2000);
+
+// Quiz
+function selQuiz(el,qid){
+  var q=el.closest('.qq'),ops=q.querySelectorAll('.qop'),fb=q.querySelector('.qf'),correct=parseInt(q.dataset.correct),idx=Array.from(ops).indexOf(el)+1;
+  if(q.dataset.answered)return;q.dataset.answered='1';
+  ops.forEach(function(o,i++){if(i+1===correct)o.classList.add('correct');else if(o===el)o.classList.add('incorrect')});
+  fb.classList.add('show');
+  if(idx===correct){fb.classList.add('correct');var s=document.getElementById(qid.replace('quiz','q')+'s');if(s)s.textContent=parseInt(s.textContent)+1}
+  else{fb.classList.add('incorrect')}
+}
+
+// Attack Simulation
+var attackTimer;
+function runAttackSim(){
+  resetAttackSim();
+  var steps=['as1','as2','as3','as4','as5','as6','as7','as8','as9','as10'];
+  var arrows=['aa1','aa2','aa3','aa4','aa5','aa6','aa7','aa8','aa9'];
+  var cls=['hl','hl','hg','hl','hg','hl','hg','hl','hg','hg'];
+  var i=0;
+  attackTimer=setInterval(function(){
+    if(i>=steps.length){clearInterval(attackTimer);return}
+    var el=document.getElementById(steps[i]);
+    el.classList.add(cls[i]);
+    if(i>0){var a=document.getElementById(arrows[i-1]);if(a)a.classList.add('hl')}
+    i++;
+  },500);
+}
+function resetAttackSim(){
+  clearInterval(attackTimer);
+  for(var i=1;i<=10;i++){var e=document.getElementById('as'+i);if(e){e.className='smst';e.style.cssText=''}}
+  for(var i=1;i<=9;i++){var e=document.getElementById('aa'+i);if(e){e.className='sma'}}
+}
+
+// Sandbox Simulation
+function runSandboxSim(){
+  resetSandboxSim();
+  var arrow=document.getElementById('sb-arrow'),status=document.getElementById('sb-status'),result=document.getElementById('sb-result');
+  arrow.style.opacity='1';arrow.textContent='🚫';arrow.style.color='var(--danger)';
+  status.textContent='BLOCKED';status.style.color='var(--danger)';
+  result.className='smr show danger';
+  result.textContent='❌ Access Denied — Sandbox prevents Instagram from reading WhatsApp data. Each app has its own UID and isolated storage.';
+}
+function resetSandboxSim(){
+  var arrow=document.getElementById('sb-arrow'),status=document.getElementById('sb-status'),result=document.getElementById('sb-result');
+  arrow.style.opacity='.3';arrow.textContent='↔';arrow.style.color='';
+  status.textContent='Click Run';status.style.color='var(--gray)';
+  result.className='smr';result.textContent='';
+}
+
+// Permission Simulation
+var permTimer;
+function runPermSim(choice){
+  resetPermSim();
+  var steps=['ps1','ps2','ps3','ps4','ps5'];
+  var arrows=['pa1','pa2','pa3','pa4'];
+  var i=0;
+  permTimer=setInterval(function(){
+    if(i>=steps.length){
+      clearInterval(permTimer);
+      var result=document.getElementById('ps-result');
+      result.className='smr show '+(choice==='allow'?'success':'danger');
+      result.textContent=choice==='allow'?'✅ Camera Access Granted — WhatsApp can now use the camera.':'❌ Camera Access Denied — WhatsApp cannot access the camera.';
+      return;
+    }
+    document.getElementById(steps[i]).classList.add('hl');
+    if(i>0)document.getElementById(arrows[i-1]).classList.add('hl');
+    i++;
+  },500);
+}
+function resetPermSim(){
+  clearInterval(permTimer);
+  for(var i=1;i<=5;i++){var e=document.getElementById('ps'+i);if(e)e.className='smst'}
+  for(var i=1;i<=4;i++){var e=document.getElementById('pa'+i);if(e)e.className='sma'}
+  var r=document.getElementById('ps-result');r.className='smr';r.textContent='';
+}
+
+// Search
+var searchData=[
+  {title:'What is Android?',section:'Module 1.1.1',id:'what-is-android'},
+  {title:'Android History',section:'Module 1.1.2',id:'android-history'},
+  {title:'Android Version Evolution',section:'Module 1.1.2',id:'android-history'},
+  {title:'Security Model Overview',section:'Module 1.1.3',id:'security-model'},
+  {title:'Defense in Depth',section:'Module 1.1.3',id:'security-model'},
+  {title:'Android Ecosystem',section:'Module 1.2',id:'module-1-2'},
+  {title:'Google Play Store',section:'Module 1.2.2',id:'play-store'},
+  {title:'APK Distribution',section:'Module 1.2.2',id:'play-store'},
+  {title:'AAB',section:'Module 1.2.2',id:'play-store'},
+  {title:'Sideloading',section:'Module 1.2.3',id:'sideloading'},
+  {title:'App Signing',section:'Module 1.2.3',id:'sideloading'},
+  {title:'Play Protect',section:'Module 1.2.4',id:'play-protect'},
+  {title:'CIA',section:'Module 1.3.1',id:'cia-mobile'},
+  {title:'Confidentiality',section:'Module 1.3.1',id:'cia-mobile'},
+  {title:'Integrity',section:'Module 1.3.1',id:'cia-mobile'},
+  {title:'Availability',section:'Module 1.3.1',id:'cia-mobile'},
+  {title:'Threat Landscape',section:'Module 1.3.2',id:'threat-landscape'},
+  {title:'Malware',section:'Module 1.3.2',id:'threat-landscape'},
+  {title:'Spyware',section:'Module 1.3.2',id:'threat-landscape'},
+  {title:'Phishing',section:'Module 1.3.2',id:'threat-landscape'},
+  {title:'MITM',section:'Module 1.3.2',id:'threat-landscape'},
+  {title:'Security Architecture',section:'Module 1.3.3',id:'security-architecture'},
+  {title:'Sandboxing',section:'Module 1.3.4',id:'sandboxing'},
+  {title:'Permissions',section:'Module 1.3.5',id:'permissions'},
+  {title:'Runtime Permissions',section:'Module 1.3.5',id:'permissions'},
+  {title:'SELinux',section:'Module 1.3.6',id:'selinux'},
+  {title:'Mandatory Access Control',section:'Module 1.3.6',id:'selinux'},
+  {title:'Nexus',section:'Module 1.1.2',id:'android-history'},
+  {title:'Pixel',section:'Module 1.1.2',id:'android-history'},
+  {title:'Project Treble',section:'Module 1.1.2',id:'android-history'},
+  {title:'Project Mainline',section:'Module 1.1.2',id:'android-history'},
+  {title:'Linux Kernel',section:'Module 1.1.1',id:'what-is-android'},
+  {title:'Architecture',section:'Revision',id:'revision-dashboard'},
+  {title:'Interview Questions',section:'Revision',id:'revision-dashboard'},
+  {title:'Key Takeaways',section:'Revision',id:'revision-dashboard'}
+];
+var si=document.getElementById('searchInput'),sr=document.getElementById('searchResults');
+si.addEventListener('input',function(){
+  var q=this.value.toLowerCase().trim();
+  if(!q){sr.classList.remove('active');return}
+  var matches=searchData.filter(function(d){return d.title.toLowerCase().indexOf(q)!==-1||d.section.toLowerCase().indexOf(q)!==-1});
+  if(!matches.length){sr.innerHTML='<div class="sri"><span class="srt">No results found</span></div>';sr.classList.add('active');return}
+  sr.innerHTML=matches.map(function(m){return '<div class="sri" onclick="scrollToSection(\''+m.id+'\');sr.classList.remove(\'active\');si.value=\'\'"><span class="srt">'+m.title+'</span><br><span class="srs">'+m.section+'</span></div>'}).join('');
+  sr.classList.add('active');
+});
+document.addEventListener('click',function(e){if(!e.target.closest('.nav-search'))sr.classList.remove('active')});
+
+// Smooth nav link highlight
+var sections=document.querySelectorAll('.section[id]');
+window.addEventListener('scroll',function(){
+  var scrollPos=window.scrollY+100;
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    var href=a.getAttribute('href');
+    if(!href||!href.startsWith('#'))return;
+    var target=document.getElementById(href.substring(1));
+    if(target&&target.offsetTop<=scrollPos&&target.offsetTop+target.offsetHeight>scrollPos){a.classList.add('active')}
+    else{a.classList.remove('active')}
+  });
+});
+</script>
+<!-- GUARANTEED VISIBILITY FALLBACK — completely independent of main script above -->
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.ai').forEach(function(el){el.classList.add('vis')});
+  document.querySelectorAll('.tli').forEach(function(el){el.classList.add('visible')});
+});
+</script>
+</body>
+</html>
